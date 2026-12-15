@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cases_block  # noqa: E402
 import cases_block_state_tools  # noqa: E402
+import cases_editor  # noqa: E402
 import cases_nbt_tools  # noqa: E402
 import cases_interface  # noqa: E402
 import cases_lookup  # noqa: E402
@@ -32,6 +33,7 @@ MODULES = {
     "minecraft_tools": cases_minecraft_tools.fixtureData,
     "interface": cases_interface.fixtureData,
     "world_slice": cases_world_slice.fixtureData,
+    "editor": cases_editor.fixtureData,
 }
 
 
