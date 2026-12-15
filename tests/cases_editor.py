@@ -93,6 +93,9 @@ class FakeGdmcServer:
     def __init__(self) -> None:
         self.transcript: list[dict[str, Any]] = []
         self.lock = threading.Lock()
+        # Set while running an operation whose shape gdrc yields in a different order: the Rust
+        # tests compare these requests' block lists as multisets.
+        self.unordered = False
         server = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -101,7 +104,7 @@ class FakeGdmcServer:
                 body = self.rfile.read(length) if length else b""
                 response = respond(self.command, self.path, body)
                 with server.lock:
-                    server.transcript.append({
+                    entry: dict[str, Any] = {
                         "request": {
                             "method": self.command,
                             "path": self.path,
@@ -109,7 +112,10 @@ class FakeGdmcServer:
                             **_encodeBody(body),
                         },
                         "response": response,
-                    })
+                    }
+                    if server.unordered:
+                        entry["unordered"] = True
+                    server.transcript.append(entry)
                 payload = bytes.fromhex(response["bodyHex"]) if "bodyHex" in response else response["body"].encode("utf-8")
                 self.send_response(response["status"])
                 self.send_header("Content-Length", str(len(payload)))
@@ -166,11 +172,28 @@ def _sliceJson(ws: Any) -> dict[str, Any]:
 
 
 class _Runner:
-    def __init__(self, host: str, settings: dict[str, Any]) -> None:
+    def __init__(self, server: FakeGdmcServer, settings: dict[str, Any]) -> None:
+        self.server = server
         kwargs = dict(settings)
         if "transform" in kwargs:
             kwargs["transformLike"] = _transform(kwargs.pop("transform"))
-        self.editor: Editor | None = Editor(**kwargs, retries=0, host=host)
+        self.editor: Editor | None = Editor(**kwargs, retries=0, host=server.host)
+
+    def runExtra(self, op: str, args: dict[str, Any]) -> Any:
+        """Runs an operation of another module; overridden by the other modules' cases."""
+        msg = f"unknown op {op}"
+        raise ValueError(msg)
+
+    def runModuleFunction(self, function: Any, kwargs: dict[str, Any], unordered: bool) -> Any:
+        """Calls ``function(editor, **kwargs)``, then flushes the buffer."""
+        self.server.unordered = unordered
+        try:
+            result = function(self.editor, **kwargs)
+            assert self.editor is not None
+            self.editor.flushBuffer()
+        finally:
+            self.server.unordered = False
+        return result
 
     def run(self, op: str, args: dict[str, Any]) -> Any: # noqa: C901, PLR0911, PLR0912
         e = self.editor
@@ -233,8 +256,7 @@ class _Runner:
             self.editor = None
             gc.collect()
             return None
-        msg = f"unknown op {op}"
-        raise ValueError(msg)
+        return self.runExtra(op, args)
 
     def record(self, op: str, args: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -417,13 +439,13 @@ def scenarios() -> list[tuple[str, dict[str, Any], list[tuple[str, dict[str, Any
     ]
 
 
-def runScenario(settings: dict[str, Any], ops: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+def runScenario(settings: dict[str, Any], ops: list[tuple[str, dict[str, Any]]], runnerClass: type[_Runner] = _Runner) -> dict[str, Any]:
     server = FakeGdmcServer()
     picker = _CounterPicker()
     originalRandom = editor_module.random
     editor_module.random = picker # type: ignore[assignment]
     try:
-        runner = _Runner(server.host, settings)
+        runner = runnerClass(server, settings)
         results = [runner.record(op, args) for op, args in ops]
         if runner.editor is not None:
             runner.editor.flushBuffer()
