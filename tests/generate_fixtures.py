@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases_block  # noqa: E402
 import cases_block_state_tools  # noqa: E402
 import cases_editor  # noqa: E402
+import cases_editor_tools  # noqa: E402
 import cases_geometry  # noqa: E402
 import cases_nbt_tools  # noqa: E402
 import cases_interface  # noqa: E402
@@ -36,6 +37,7 @@ MODULES = {
     "world_slice": cases_world_slice.fixtureData,
     "editor": cases_editor.fixtureData,
     "geometry": cases_geometry.fixtureData,
+    "editor_tools": cases_editor_tools.fixtureData,
 }
 
 
