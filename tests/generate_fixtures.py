@@ -14,6 +14,7 @@ import cases_block  # noqa: E402
 import cases_block_state_tools  # noqa: E402
 import cases_nbt_tools  # noqa: E402
 import cases_lookup  # noqa: E402
+import cases_minecraft_tools  # noqa: E402
 import cases_transform  # noqa: E402
 import cases_vector_tools  # noqa: E402
 from fixtures import GDRC_FIXTURE_DIR, writeFixture  # noqa: E402
@@ -26,6 +27,7 @@ MODULES = {
     "block": cases_block.fixtureData,
     "transform": cases_transform.fixtureData,
     "lookup": cases_lookup.fixtureData,
+    "minecraft_tools": cases_minecraft_tools.fixtureData,
 }
 
 
