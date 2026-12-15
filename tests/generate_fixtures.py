@@ -18,6 +18,7 @@ import cases_lookup  # noqa: E402
 import cases_minecraft_tools  # noqa: E402
 import cases_transform  # noqa: E402
 import cases_vector_tools  # noqa: E402
+import cases_world_slice  # noqa: E402
 from fixtures import GDRC_FIXTURE_DIR, writeFixture  # noqa: E402
 
 
@@ -30,6 +31,7 @@ MODULES = {
     "lookup": cases_lookup.fixtureData,
     "minecraft_tools": cases_minecraft_tools.fixtureData,
     "interface": cases_interface.fixtureData,
+    "world_slice": cases_world_slice.fixtureData,
 }
 
 
