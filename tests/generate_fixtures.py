@@ -10,12 +10,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import cases_block  # noqa: E402
+import cases_block_state_tools  # noqa: E402
+import cases_nbt_tools  # noqa: E402
 import cases_vector_tools  # noqa: E402
 from fixtures import GDRC_FIXTURE_DIR, writeFixture  # noqa: E402
 
 
 MODULES = {
     "vector_tools": cases_vector_tools.fixtureData,
+    "block_state_tools": cases_block_state_tools.fixtureData,
+    "nbt_tools": cases_nbt_tools.fixtureData,
+    "block": cases_block.fixtureData,
 }
 
 
