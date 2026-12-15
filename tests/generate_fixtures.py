@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases_block  # noqa: E402
 import cases_block_state_tools  # noqa: E402
 import cases_nbt_tools  # noqa: E402
+import cases_interface  # noqa: E402
 import cases_lookup  # noqa: E402
 import cases_minecraft_tools  # noqa: E402
 import cases_transform  # noqa: E402
@@ -28,6 +29,7 @@ MODULES = {
     "transform": cases_transform.fixtureData,
     "lookup": cases_lookup.fixtureData,
     "minecraft_tools": cases_minecraft_tools.fixtureData,
+    "interface": cases_interface.fixtureData,
 }
 
 
