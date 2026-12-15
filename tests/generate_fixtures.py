@@ -19,6 +19,7 @@ import cases_nbt_tools  # noqa: E402
 import cases_interface  # noqa: E402
 import cases_lookup  # noqa: E402
 import cases_minecraft_tools  # noqa: E402
+import cases_model  # noqa: E402
 import cases_transform  # noqa: E402
 import cases_vector_tools  # noqa: E402
 import cases_world_slice  # noqa: E402
@@ -38,6 +39,7 @@ MODULES = {
     "editor": cases_editor.fixtureData,
     "geometry": cases_geometry.fixtureData,
     "editor_tools": cases_editor_tools.fixtureData,
+    "model": cases_model.fixtureData,
 }
 
 

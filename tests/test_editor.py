@@ -79,3 +79,18 @@ def test_placing_below_cached_world_slice_marks_top_layer():
     ]
     scenario = runScenario({}, ops)
     assert scenario["ops"][2]["result"]["set"] == [[1, 47, 2]]
+
+
+def test_push_transform_mutates_the_previous_transform_object():
+    # Upstream aliasing, not reproducible in gdrc: pushTransform applies `@=` to the live transform
+    # object, then restores a deep copy, so a reference taken before ends up changed.
+    from gdpc.editor import Editor
+    from gdpc.transform import Transform
+
+    editor = Editor(Transform(rotation=1), retries=0, host="http://127.0.0.1:9")
+    before = editor.transform
+    with editor.pushTransform(Transform(rotation=2)):
+        pass
+    assert before.rotation == 3
+    assert editor.transform.rotation == 1
+    assert before is not editor.transform
